@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Root of Equation Calculator (Web Version)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7ff
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px
+        }
+
+        .row {
+            display: flex;
+            gap: 40px
+        }
+
+        .left {
+            flex: 1
+        }
+
+        .right {
+            flex: 1
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 7px;
+            margin-bottom: 10px
+        }
+
+        button {
+            padding: 8px 20px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px
+        }
+
+        th,
+        td {
+            border: 1px solid #aaa;
+            padding: 5px;
+            text-align: center
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Root of Equation Calculator (Web Version)</h2>
+
+        <div class="row">
+            <div class="left">
+                <label>f(x)</label>
+                <input id="fx" value="x**3 - x - 1">
+
+                <div class="calculator-box">
+                    <div class="calc-grid">
+                        <button onclick="insert('sin(')">sin</button>
+                        <button onclick="insert('cos(')">cos</button>
+                        <button onclick="insert('tan(')">tan</button>
+                        <button onclick="insert('(')">(</button>
+                        <button onclick="insert(')')">)</button>
+
+                        <button onclick="insert('^')">^</button>
+                        <button onclick="insert('√(')">√</button>
+                        <button onclick="insert('log(')">log</button>
+                        <button onclick="delChar()" class="danger">DEL</button>
+                        <button onclick="clearFunc()" class="danger">AC</button>
+
+                        <button onclick="insert('7')">7</button>
+                        <button onclick="insert('8')">8</button>
+                        <button onclick="insert('9')">9</button>
+                        <button onclick="insert('/')">÷</button>
+                        <button onclick="insert('*')">×</button>
+
+                        <button onclick="insert('4')">4</button>
+                        <button onclick="insert('5')">5</button>
+                        <button onclick="insert('6')">6</button>
+                        <button onclick="insert('-')">-</button>
+                        <button onclick="insert('e')">e</button>
+
+                        <button onclick="insert('1')">1</button>
+                        <button onclick="insert('2')">2</button>
+                        <button onclick="insert('3')">3</button>
+                        <button onclick="insert('+')">+</button>
+                        <button onclick="insert('π')">π</button>
+
+                        <button onclick="insert('0')" class="wide">0</button>
+                        <button onclick="insert('.')">.</button>
+                        <button onclick="okFunc()" class="ok">OK</button>
+                        <button onclick="insert('x')">x</button>
+                        <button onclick="insert('^2')">x²</button>
+                    </div>
+                </div>
+
+
+                <label>a / x0</label>
+                <input id="a" value="1">
+
+                <label>b / x1</label>
+                <input id="b" value="2">
+
+                <label>Tolerance</label>
+                <input id="tol" value="0.0001">
+
+                <label>Metode</label>
+                <select id="method">
+                    <option>Bisection</option>
+                    <option>False Position</option>
+                    <option>Newton Raphson</option>
+                    <option>Secant</option>
+                </select>
+
+                <button onclick="calculate()">Hitung</button>
+
+                <h3>Hasil Root : <span id="result"></span></h3>
+
+                <h3>Tabel Iterasi</h3>
+                <table>
+                    <thead id="thead"></thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">Langkah Penyelesaian</h3>
+                <div id="steps-container" class="steps-box">
+                    Klik "Hitung" untuk melihat langkah penyelesaian detil...
+                </div>
+
+            </div>
+
+            <div class="right">
+                <h3>Grafik</h3>
+                <canvas id="graph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        function insert(val) {
+            document.getElementById("fx").value += val;
+        }
+
+        function delChar() {
+            let input = document.getElementById("fx");
+            input.value = input.value.slice(0, -1);
+        }
+
+        function clearFunc() {
+            document.getElementById("fx").value = "";
+        }
+
+        function okFunc() {
+            calculate();
+        }
+
+        function fValue(func, x) {
+
+            // Biar input terasa seperti kalkulator
+            let f = func.toLowerCase();
+
+            // Ganti ^ jadi pangkat
+            f = f.replace(/(\w+)\s*\^\s*(\w+)/g, "Math.pow($1,$2)");
+
+            // Tambah * otomatis antara angka dan x (misal 2x → 2*x)
+            f = f.replace(/(\d)(x)/g, "$1*$2");
+
+            // fungsi matematika
+            f = f.replace(/sin/g, "Math.sin");
+            f = f.replace(/cos/g, "Math.cos");
+            f = f.replace(/tan/g, "Math.tan");
+            f = f.replace(/log/g, "Math.log10");
+            f = f.replace(/ln/g, "Math.log");
+            f = f.replace(/exp/g, "Math.exp");
+
+            // |x| absolute
+            f = f.replace(/\|x\|/g, "Math.abs(x)");
+
+            return Function("x", "return " + f)(x);
+        }
+
+
+        let chart;
+
+        function drawGraph(func) {
+            let xs = [], ys = [];
+            for (let x = -10; x <= 10; x += 0.1) {
+                xs.push(x);
+                ys.push(fValue(func, x));
+            }
+
+            if (chart) chart.destroy();
+            let ctx = document.getElementById("graph").getContext("2d");
+
+            chart = new Chart(ctx, {
+                type: "line",
+                data: { labels: xs, datasets: [{ label: "f(x)", data: ys, borderWidth: 2, fill: false, borderColor: "blue" }] },
+                options: { responsive: true }
+            });
+        }
+
+        function setTableHeader(cols) {
+            document.getElementById("thead").innerHTML =
+                "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
+        }
+
+        function fillTable(rows) {
+            document.getElementById("tbody").innerHTML =
+                rows.map(r => "<tr>" + r.map(v => `<td>${v}</td>`).join("") + "</tr>").join("");
+        }
+
+        function calculate() {
+            let fx = document.getElementById("fx").value;
+            let a = parseFloat(document.getElementById("a").value);
+            let b = parseFloat(document.getElementById("b").value);
+            let tol = parseFloat(document.getElementById("tol").value);
+            let method = document.getElementById("method").value;
+
+            let iterTable = [];
+            let root;
+            let logs = [];
+
+            logs.push(`Metode Dipilih: ${method}`);
+            logs.push(`Fungsi f(x) = ${fx}`);
+            logs.push(`Toleransi Error = ${tol}`);
+            logs.push("-".repeat(50));
+
+            if (method === "Bisection") {
+                setTableHeader(["Iter", "a", "b", "c", "f(c)"]);
+                let i = 1;
+                logs.push(`Interval Awal: [${a}, ${b}]`);
+
+                while (Math.abs(b - a) > tol) {
+                    let c = (a + b) / 2;
+                    let fc = fValue(fx, c);
+                    let fa = fValue(fx, a);
+
+                    logs.push(`\n[Iterasi ${i}]`);
+                    logs.push(`Interval saat ini: [${a.toFixed(6)}, ${b.toFixed(6)}]`);
+                    logs.push(`Mencari titik tengah c = (${a.toFixed(6)} + ${b.toFixed(6)}) / 2 = ${c.toFixed(6)}`);
+                    logs.push(`Nilai f(a) = ${fa.toFixed(6)}, f(c) = ${fc.toFixed(6)}`);
+
+                    iterTable.push([i++, a.toFixed(6), b.toFixed(6), c.toFixed(6), fc.toExponential(3)]);
+
+                    if (fa * fc < 0) {
+                        b = c;
+                        logs.push(`Syarat: f(a)*f(c) < 0 (Berbeda Tanda).`);
+                        logs.push(`Maka akar berada di sisi KIRI antara [a, c].`);
+                        logs.push(`Interval baru: a tetap, b menjadi ${c.toFixed(6)}`);
+                    } else {
+                        a = c;
+                        logs.push(`Syarat: f(a)*f(c) > 0 (Sama Tanda).`);
+                        logs.push(`Maka akar berada di sisi KANAN antara [c, b].`);
+                        logs.push(`Interval baru: a menjadi ${c.toFixed(6)}, b tetap`);
+                    }
+
+                    if (i > 100) { logs.push("Hentikan: Terlalu banyak iterasi."); break; }
+                }
+                root = (a + b) / 2;
+                logs.push(`\nSelesai! Lebar interval < Toleransi. Akar pendekatan = ${root}`);
+            }
+
+            else if (method === "Secant") {
+                setTableHeader(["Iter", "x0", "x1", "x2"]);
+                let x0 = a, x1 = b, x2, i = 1;
+                logs.push(`Tebakan Awal: x0 = ${x0}, x1 = ${x1}`);
+
+                while (true) {
+                    let f0 = fValue(fx, x0), f1 = fValue(fx, x1);
+                    x2 = x1 - f1 * (x1 - x0) / (f1 - f0);
+
+                    logs.push(`\n[Iterasi ${i}]`);
+                    logs.push(`x0 = ${x0.toFixed(6)}, f(x0) = ${f0.toFixed(6)}`);
+                    logs.push(`x1 = ${x1.toFixed(6)}, f(x1) = ${f1.toFixed(6)}`);
+                    logs.push(`x2 = x1 - f(x1)*(x1-x0)/(f(x1)-f(x0))`);
+                    logs.push(`Result x2 = ${x2.toFixed(6)}`);
+
+                    iterTable.push([i++, x0.toFixed(6), x1.toFixed(6), x2.toFixed(6)]);
+
+                    if (Math.abs(x2 - x1) < tol) {
+                        logs.push(`\nKonvergensi tercapai! |x2 - x1| < Toleransi.`);
+                        break;
+                    }
+
+                    x0 = x1; x1 = x2;
+                    logs.push(`Update nilai untuk iterasi berikutnya: x0 = x1, x1 = x2`);
+
+                    if (i > 100) { logs.push("Hentikan: Terlalu banyak iterasi."); break; }
+                }
+                root = x2;
+            }
+
+            else if (method === "Newton Raphson") {
+                setTableHeader(["Iter", "x", "f(x)"]);
+                let x = a;
+                let i = 1;
+                logs.push(`Tebakan Awal: x = ${x}`);
+
+                while (true) {
+                    let fxv = fValue(fx, x);
+                    let d = (fValue(fx, x + 0.0001) - fxv) / 0.0001; // Numerical derivative
+                    let xnew = x - fxv / d;
+
+                    logs.push(`\n[Iterasi ${i}]`);
+                    logs.push(`x_i = ${x.toFixed(6)}`);
+                    logs.push(`f(x) = ${fxv.toFixed(6)}`);
+                    logs.push(`f'(x) ≈ ${d.toFixed(6)}`);
+                    logs.push(`x_new = x - f(x)/f'(x) = ${xnew.toFixed(6)}`);
+
+                    iterTable.push([i++, x.toFixed(6), fxv.toExponential(3)]);
+
+                    if (Math.abs(xnew - x) < tol) {
+                        logs.push(`\nKonvergensi tercapai! |x_new - x| < Toleransi.`);
+                        break;
+                    }
+                    x = xnew;
+
+                    if (i > 100) { logs.push("Hentikan: Terlalu banyak iterasi."); break; }
+                }
+                root = x;
+            }
+
+            else if (method === "False Position") {
+                setTableHeader(["Iter", "a", "b", "c", "f(c)"]);
+                let i = 1;
+                let fa = fValue(fx, a), fb = fValue(fx, b);
+                logs.push(`Interval Awal: [${a}, ${b}]`);
+
+                while (Math.abs(b - a) > tol) {
+                    let c = (a * fb - b * fa) / (fb - fa);
+                    let fc = fValue(fx, c);
+
+                    logs.push(`\n[Iterasi ${i}]`);
+                    logs.push(`a = ${a.toFixed(6)}, b = ${b.toFixed(6)}`);
+                    logs.push(`f(a) = ${fa.toFixed(6)}, f(b) = ${fb.toFixed(6)}`);
+                    logs.push(`Rumus False Position: c = (a*f(b) - b*f(a))/(f(b)-f(a))`);
+                    logs.push(`Nilai c = ${c.toFixed(6)}, f(c) = ${fc.toFixed(6)}`);
+
+                    iterTable.push([i++, a.toFixed(6), b.toFixed(6), c.toFixed(6), fc.toExponential(3)]);
+
+                    if (fa * fc < 0) {
+                        b = c; fb = fc;
+                        logs.push(`Tanda f(a)*f(c) < 0. Akar di [a, c]. Update b = c.`);
+                    }
+                    else {
+                        a = c; fa = fc;
+                        logs.push(`Tanda f(a)*f(c) > 0. Akar di [c, b]. Update a = c.`);
+                    }
+
+                    if (i > 100) { logs.push("Hentikan: Terlalu banyak iterasi."); break; }
+                }
+                root = (a + b) / 2;
+                logs.push(`\nSelesai!.`);
+            }
+
+            fillTable(iterTable);
+            document.getElementById("result").innerHTML = root;
+            document.getElementById("steps-container").innerHTML = logs.join("\n");
+            drawGraph(fx);
+        }
+    </script>
+
+</body>
+
+</html>

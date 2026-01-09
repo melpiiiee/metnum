@@ -1,0 +1,243 @@
+/* ===== GLOBAL ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #eef2ff;
+    padding: 30px;
+}
+
+/* ===== WRAPPER ===== */
+.container {
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    max-width: 1200px;
+    margin: auto;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+
+h2 {
+    margin-bottom: 18px;
+    color: #1f2c73;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* ===== GRID LAYOUT ===== */
+.grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 25px;
+}
+
+/* ===== LEFT PANEL (FORM + KEYBOARD) ===== */
+.panel {
+    background: #fafbff;
+    border: 1px solid #d9ddff;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+/* Titles */
+.section-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 14px 0 8px;
+    color: #182567;
+}
+
+/* Inputs */
+label {
+    font-weight: 600;
+    color: #2b3269;
+}
+
+input,
+select {
+    padding: 9px;
+    margin: 5px 0 12px;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #b5baff;
+    background: white;
+    transition: 0.2s;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border: 1px solid #4d6bff;
+    box-shadow: 0 0 9px rgba(77, 107, 255, 0.4);
+}
+
+/* ===== BUTTONS ===== */
+
+button {
+    margin-top: 10px;
+    padding: 10px 18px;
+    border: none;
+    background: #4d6bff;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: .5px;
+    transition: 0.25s;
+}
+
+button:hover {
+    background: #243dff;
+    transform: translateY(-1px);
+}
+
+/* ===== RESULT ===== */
+#result {
+    margin-top: 10px;
+    font-weight: 800;
+    color: #243dff;
+    font-size: 19px;
+}
+
+/* ===== TABLE ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #4d6bff;
+    color: white;
+    padding: 7px;
+}
+
+td {
+    padding: 7px;
+    border: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+    background: #f3f5ff;
+}
+
+/* ===== GRAPH AREA ===== */
+.graph-box {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #d0d4ff;
+    padding: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+}
+
+canvas {
+    width: 100%;
+    background: white;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+/* ===== KEYBOARD BUTTONS ===== */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.keypad button {
+    width: 100%;
+    padding: 10px;
+    background: #e7e9ff;
+    color: #1f2c73;
+    border-radius: 8px;
+    border: 1px solid #c8cdff;
+}
+
+.keypad button:hover {
+    background: #4d6bff;
+    color: white;
+}
+
+/* ===== RESPONSIVE ===== */
+/* ===== STEPS LOG ===== */
+.steps-box {
+    margin-top: 20px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    /* Preserve formatting */
+}
+
+@media(max-width:900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    body {
+        padding: 15px;
+    }
+}
+
+/* ===== CALCULATOR KEYPAD ===== */
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.calc-grid button {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1f2c73;
+    border: 1px solid #d9ddff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: 0.2s;
+    margin-top: 0;
+    /* Override global button margin */
+}
+
+.calc-grid button:hover {
+    background: #f0f2ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Special buttons */
+.calc-grid .danger {
+    background: #ffe5e5;
+    color: #d60000;
+    border-color: #ffcccc;
+}
+
+.calc-grid .danger:hover {
+    background: #ffcccc;
+}
+
+.calc-grid .ok {
+    background: #4d6bff;
+    color: white;
+}
+
+.calc-grid .ok:hover {
+    background: #3354ff;
+}
